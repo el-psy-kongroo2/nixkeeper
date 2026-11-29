@@ -9,6 +9,21 @@ The version lives in `pyproject.toml`; `flake.nix` reads it from there.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-11-29
+
+Less reliance on Repology: packages are compared with their own upstream
+where nixkeeper can read it, **gems and crates** with RubyGems and
+crates.io, five more **generated sets** with their own index, packages
+**pinned to a commit** with their repository's default branch and
+releases, and **GitLab and Codeberg** projects as GitHub's. A badge when a
+package's repository is **archived, moved or gone**. The **search box
+holds the filters as words**, as GitHub's does, with a menu of them under
+it, and one box on the overview. For CVEs, the version that **fixes** each
+one and the open PRs **patching** it; for builds, the update a failure
+started **since**. And fewer wrong counts: update-bot results that aren't
+failures, pins Repology ranks below a release they already have, CVEs
+named in a run in one patch name.
+
 ### Added
 
 - **Gems and crates compared with their registry**, instead of Repology
@@ -294,6 +309,13 @@ The version lives in `pyproject.toml`; `flake.nix` reads it from there.
   preloaded with `app.js`. Nothing on the page changes.
 
 ### Fixed
+
+- **Packages pinned to a commit that already has the release Repology
+  calls newer** are newest, not outdated: libretro.mrboom's
+  0-unstable-2026-06-25, the default branch's newest commit, against
+  mrboom 5.5 from 2024-05-19, which Repology ranks above it. That's the
+  repository's latest release, published on or before the pin's date, with
+  the pin on the default branch. 26 rows on 2026-11-28.
 
 - A patch named after several CVEs of one year in a run
   (`plus-cve-2026-131873-131874.patch`) counts for each of them, not only
@@ -2711,7 +2733,8 @@ to its restructuring into a Python package.
   packages removed from the lists don't leave files behind.
 - The sync script is a Python package (`nixkeeper/`) with tests in `tests/`.
 
-[unreleased]: https://github.com/nixkeeper/nixkeeper/compare/v0.22.0...HEAD
+[unreleased]: https://github.com/nixkeeper/nixkeeper/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/nixkeeper/nixkeeper/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/nixkeeper/nixkeeper/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/nixkeeper/nixkeeper/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/nixkeeper/nixkeeper/compare/v0.19.0...v0.20.0
