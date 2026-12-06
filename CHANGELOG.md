@@ -9,6 +9,34 @@ The version lives in `pyproject.toml`; `flake.nix` reads it from there.
 
 ## [Unreleased]
 
+### Added
+
+- **Copy a package's attribute** from the list: the icon after its name
+  (shown when you point at the row, always on touch screens) copies it as
+  nix writes it (`python313Packages.requests`), as the versions copy the
+  update's title. The name itself still opens the details.
+
+- **What holds Haskell packages back.** Most failing Haskell packages fail
+  because their version bounds rule out a dependency nixpkgs has (Cabal's
+  "missing or private dependencies"): the set's list now says which
+  dependencies hold back the most (`base`, `QuickCheck`,
+  `optparse-applicative`...), with how many each, and each narrows the
+  list to them. Changing that dependency's bounds, or a jailbreak, removes
+  that blocker for all of them (some are held back by others too). `needs:QuickCheck` in the search box (`?needs=`) does
+  the same in any list; the data has `missingDeps` on each failed build,
+  from digest-builds' new column, and `heldBackBy` on the sets.
+
+- **Failed builds link to their whole log at build-logs.nixkeeper.com**,
+  kept there for 90 days, where Hydra's own logs go after a while: the
+  panel's Log and "full log" links, and `failedLog` on each failed build
+  in the data. Hydra's log is linked when the archive doesn't have it.
+- **Update checks for tags that write the version with another
+  separator**: expat's `R_2_11_0`, brlcad's `rel-7-46-0` for nixpkgs'
+  2.11.0 and 7.46.0. About 125 more packages are compared with their own
+  repository's tags (31 found outdated on 2026-12-05: expat, doxygen,
+  brlcad, davix...), the version found written as nixpkgs writes it. The
+  check says its tags' separator as `separator`.
+
 ### Fixed
 
 - **Haskell packages are compared with Stackage Nightly** when nixpkgs

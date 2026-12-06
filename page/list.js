@@ -37,6 +37,7 @@ import { remember } from './prefs.js';
 import { REFINE_WORDS } from './search.js';
 import { sourcesHtml } from './sources.js';
 import { listView, state, teamName } from './state.js';
+import { heldBackBy } from './status.js';
 import { store } from './store.js';
 import { BUILD_FAILED, FAILED_BECAUSE, fmt } from './ui.js';
 
@@ -191,7 +192,8 @@ export function wireList(page) {
       return;
     }
     if (!tr || e.target.closest('a')) return;
-    const copy = e.target.closest('.vcopy');
+    // The versions' update title, or the name's attribute.
+    const copy = e.target.closest('.vcopy, .ncopy');
     if (copy) {
       page.copyTitle(copy);
       return;
@@ -280,6 +282,14 @@ export function wireList(page) {
   document.addEventListener('click', (e) => {
     if (!e.target.closest('button[data-sort-dir]')) return;
     state.sortReverse = !state.sortReverse;
+    page.update();
+  });
+
+  // A set's dependency holding its builds back (heldBackHtml): on, or off.
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-needs]');
+    if (!btn) return;
+    state.needsFilter = state.needsFilter === btn.dataset.needs ? null : btn.dataset.needs;
     page.update();
   });
 
@@ -495,6 +505,14 @@ export function searchValues(matches = null) {
       counted
         ? reasons(buildFailedCounts(), (k) => BUILD_FAILED[k]?.short || k)
         : Object.entries(BUILD_FAILED).map(([value, r]) => ({ value, label: r.short })),
+    // The dependencies holding the list's builds back, the most first.
+    needs: () => {
+      if (!counted) return [];
+      const held = {};
+      for (const p of base())
+        for (const d of heldBackBy(p, state.platformFilter)) held[d] = (held[d] || 0) + 1;
+      return reasons(held, () => 'its version holds builds back');
+    },
     update: () =>
       counted
         ? reasons(becauseCounts(), (k) => FAILED_BECAUSE[k]?.short || k)
