@@ -11,6 +11,34 @@ The version lives in `pyproject.toml`; `flake.nix` reads it from there.
 
 ### Added
 
+- **Python's version bounds told apart in update failures.** Of the
+  update bot's "dependency" and "patch" failures, three kinds with a
+  known fix have their own cause: **Python bounds** (the new version's
+  dependency bounds rule out a version nixpkgs has: `pythonRelaxDeps`),
+  **pyproject bound** (nixpkgs' substitution of a version bound in
+  `pyproject.toml` no longer matches) and **build backend** (it builds
+  with another Python build backend now). Worked out from the excerpts
+  nixkeeper already has: 146, 83 and 166 failures on 2026-12-07.
+
+## [0.24.0] - 2026-12-07
+
+More from the build logs: every failed build links to its **whole log**,
+kept for 90 days at build-logs.nixkeeper.com after Hydra's go. The
+Haskell set says **which dependencies hold its packages back** (Cabal's
+bounds), each narrowing the list (`needs:`), and "Why things fail" groups
+errors in **another package's files** under it (glibc 2.44, libc++).
+A **copy button** for each package's attribute, and Haskell packages are
+compared with Stackage Nightly again.
+
+### Added
+
+- **Failures grouped by the dependency they're in.** "Why things fail"
+  groups builds whose error is in another package's own files (its
+  headers, libraries or modules) under that package, as its update is the
+  likely cause: "Errors in glibc's files" (9 packages), libc++ (7),
+  CMake's own modules (4). A kernel module's error in the kernel's headers
+  joins the kernel drivers' group.
+
 - **Copy a package's attribute** from the list: the icon after its name
   (shown when you point at the row, always on touch screens) copies it as
   nix writes it (`python313Packages.requests`), as the versions copy the
@@ -2769,7 +2797,8 @@ to its restructuring into a Python package.
   packages removed from the lists don't leave files behind.
 - The sync script is a Python package (`nixkeeper/`) with tests in `tests/`.
 
-[unreleased]: https://github.com/nixkeeper/nixkeeper/compare/v0.23.0...HEAD
+[unreleased]: https://github.com/nixkeeper/nixkeeper/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/nixkeeper/nixkeeper/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/nixkeeper/nixkeeper/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/nixkeeper/nixkeeper/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/nixkeeper/nixkeeper/compare/v0.20.0...v0.21.0
