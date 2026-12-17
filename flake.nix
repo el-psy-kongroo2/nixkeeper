@@ -152,6 +152,14 @@
             // extra
           );
 
+        # The page tests' coverage (lcov.info): uploaded to Codecov, and what
+        # checks.page-untested reads to see which files the tests load.
+        pageCoverage = callCheck ./nix/page-coverage.nix { };
+
+        # The page's views in a browser (nix/browser-audit.nix): the app, and
+        # the check CI runs on Linux.
+        browserAudit = callCheck ./nix/browser-audit.nix { };
+
         # The brand files page/ has as copies of assets/brand/'s, as globs: the
         # brand app copies them, checks.brand holds each copy to its source.
         brandCopies = [
@@ -232,6 +240,10 @@
         packages = {
           default = nixkeeper;
           inherit start-runs;
+          # The tests' coverage, which CI uploads to Codecov: the Python
+          # code's (coverage.xml) and the page's (lcov.info).
+          coverage = pkgs.callPackage ./nix/coverage.nix { inherit nixkeeper; };
+          page-coverage = pageCoverage;
         };
 
         apps = {
@@ -243,6 +255,11 @@
             screenshots
             brand
             ;
+          browser-audit = {
+            type = "app";
+            program = lib.getExe browserAudit.script;
+            meta.description = "Open the page's views in a browser and check them (-- --url <site> for a live one)";
+          };
           start-runs = {
             type = "app";
             program = lib.getExe start-runs;
@@ -268,6 +285,8 @@
           lint = callCheck ./nix/checks/lint.nix { inherit linters; };
           scripts = callCheck ./nix/checks/scripts.nix { };
           page = callCheck ./nix/checks/page.nix { };
+          # Every page file has tests, or is listed as not yet.
+          page-untested = callCheck ./nix/checks/page-untested.nix { inherit pageCoverage; };
           brand = callCheck ./nix/checks/brand.nix { inherit brandCopies isBrandCopy; };
           # The modules, evaluated.
           module-eval = callCheck ./nix/checks/module-eval.nix { nixpkgsInput = nixpkgs; };
@@ -286,6 +305,8 @@
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
           # The module in a NixOS VM (needs KVM: CI has it).
           module = import ./nix/module-test.nix { inherit pkgs self; };
+          # The page's views in headless Chromium (nix/browser-audit.nix).
+          browser-audit = browserAudit.check;
         };
 
         devShells.default = pkgs.mkShell {

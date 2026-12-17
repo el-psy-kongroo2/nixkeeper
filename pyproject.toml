@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nixkeeper"
-version = "0.24.0"
+version = "0.25.0"
 description = "Health dashboard for every nixpkgs package: new releases, build and update failures, vulnerabilities and open PRs, by maintainer and team"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -27,6 +27,12 @@ nixkeeper = [
   "page/*",  # the page, copied in from page/ when the package is built
   "community/*.nix",  # the community rules, likewise
 ]
+
+# The tests' coverage (nix build .#coverage), which CI uploads to Codecov.
+[tool.coverage.run]
+source = ["nixkeeper"]
+branch = true
+relative_files = true  # nixkeeper/..., as Codecov finds them in the repository
 
 [tool.mypy]
 # nix flake check runs it (checks.lint). Only functions with annotations
