@@ -9,6 +9,15 @@ The version lives in `pyproject.toml`; `flake.nix` reads it from there.
 
 ## [Unreleased]
 
+### Added
+
+- **More reasons why a build failed**, from digest-builds' new rules: a
+  Python `pname` that isn't the project's name, flit_core 4, a PyO3 older
+  than its Python, pytest stopping before its first test, a compiler
+  crash, configure, Cargo's dependencies and a missing tool. More than a
+  third of the failures were "other"; on the same logs, 6% are now. The
+  first three are also named among the overview's common causes.
+
 ### Changed
 
 - **The page's fonts come with the page.** Instrument Sans and JetBrains
@@ -16,6 +25,13 @@ The version lives in `pyproject.toml`; `flake.nix` reads it from there.
   Google; they're served with the page now (`page/fonts/`, 107 KB in all, the
   files Google Fonts served), and the browser audit fails if a view asks
   another site for anything but maintainers' avatars.
+
+### Fixed
+
+- **Python packages have their PRs and issues again.** A title's
+  `python3Packages.foo` was looked up as `python313Packages.foo`, which
+  nixpkgs no longer indexes; it's `python314Packages.foo` now, and a check
+  fails when nixpkgs changes its default Python again.
 
 ## [0.25.0] - 2026-12-17
 
